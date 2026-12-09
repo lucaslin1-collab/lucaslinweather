@@ -5,3 +5,4 @@ dashboard.html
 site/
 demo/
 daily.log
+results/.exp_preds.pkl
