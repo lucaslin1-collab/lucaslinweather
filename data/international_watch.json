@@ -4,12 +4,12 @@
     "KXHIGHTSATX": {
       "title": "San Antonio Daily Maximum Temperature",
       "open_markets": 6,
-      "sample_rules": "If the maximum temperature recorded at San Antonio (CLISAT) for Dec 10, 2026, is greater than 74\u00b0 fahrenheit according to The Weather Company, then the market resolves to Yes."
+      "sample_rules": "If the maximum temperature recorded at San Antonio (CLISAT) for Dec 11, 2026, is greater than 72\u00b0 fahrenheit according to The Weather Company, then the market resolves to Yes."
     },
     "KXHIGHTNOLA": {
       "title": "New Orleans Max temp Daily",
       "open_markets": 6,
-      "sample_rules": "If the maximum temperature recorded at New Orleans (CLIMSY) for Dec 10, 2026, is greater than 67\u00b0 fahrenheit according to The Weather Company, then the market resolves to Yes."
+      "sample_rules": "If the maximum temperature recorded at New Orleans (CLIMSY) for Dec 11, 2026, is greater than 64\u00b0 fahrenheit according to The Weather Company, then the market resolves to Yes."
     }
   }
 }
