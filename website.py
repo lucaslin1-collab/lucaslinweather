@@ -125,6 +125,11 @@ def dayahead_section():
         return ""
     day = pd.Timestamp(st["target_date"])
     made = pd.Timestamp(st["generated"])
+    if dayahead.paused():
+        intro = ('<p class="fine">Paused on December 15: at 100 settled picks the day-before bets were '
+                 'losing 17¢ per $1, well below what the backtest allows for luck. These are the picks it '
+                 'would have made, shown for comparison and scored separately; they don’t count as bets.</p>')
+        return sort_and_section(st["picks"], f"Paused: would-have-been bets for {day:%A, %B %-d}", intro)
     intro = (f'<p class="fine">Paper test. In the backtest, buying around midday the day before beat '
              f'buying at 8 a.m., so this run prices {day:%A}’s markets a day early. Picked '
              f'{made:%b %-d at %-I:%M %p} ET, tracked separately in the '
@@ -139,6 +144,22 @@ def sort_and_section(picks, heading, intro):
 
 def dayahead_record():
     log = dayahead_log()
+    try:
+        import dayahead
+        if dayahead.paused() and log is not None and not log.empty:
+            sh = dayahead.load_shadow_log()
+            done = sh[sh["won"].notna()] if sh is not None and not sh.empty else sh
+            extra = ""
+            if done is not None and len(done):
+                r = (done["pnl"] / done["price"]).mean()
+                extra = (f' Since the pause it would have made {len(done)} bets at '
+                         f'{"+" if r >= 0 else "−"}{abs(r) * 100:.1f}¢ per $1.')
+            note = ('<p class="fine"><strong>Paused December 15</strong> at the 100-pick checkpoint (losing 17¢ per '
+                    f'$1, below the backtest’s luck range). The record below is frozen.{extra}</p>')
+            return record_section(log, None, heading="Day-before picks", anchor="dayahead", table=False) \
+                .replace("<h2>Day-before picks</h2>", "<h2>Day-before picks</h2>" + note, 1)
+    except Exception:  # noqa: BLE001
+        pass
     if log is None or log.empty:
         return ('<section id="dayahead"><h2>Day-before picks</h2><p class="fine">A paper test of buying '
                 'around midday the day before. Its first picks will show here once they settle.</p></section>')

@@ -68,6 +68,11 @@ TIME_BUDGET_MIN = float(os.environ.get("TIME_BUDGET_MIN", "0") or 0)
 
 # Entry times the timing backtest compares, as hours from local midnight of the market's
 # day (negative = the day before). 8 a.m. is the time the daily picks use.
+# Day-before picks paused on Dec 15, 2026: at the 100-pick checkpoint they were losing 17¢ per $1
+# bet, well below the backtest's luck range. While paused the run still records what it would
+# have picked in data/picks_log_dayahead_shadow.csv, scored but not counted as bets.
+DAYAHEAD_PAUSED = True
+
 ENTRY_TIMES = {
     "d1_12": (-12, "Noon the day before"),
     "d1_18": (-6, "6 p.m. the day before"),

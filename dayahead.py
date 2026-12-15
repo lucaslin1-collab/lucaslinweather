@@ -27,6 +27,15 @@ def log_path():
     return os.path.join(config.DATA_DIR, "picks_log_dayahead.csv")
 
 
+def shadow_path():
+    """While paused: what the run would have picked, scored but not counted as bets."""
+    return os.path.join(config.DATA_DIR, "picks_log_dayahead_shadow.csv")
+
+
+def paused():
+    return getattr(config, "DAYAHEAD_PAUSED", False)
+
+
 def state_path():
     return os.path.join(config.DATA_DIR, "dayahead.json")
 
@@ -89,8 +98,11 @@ def run(client, cities):
             candidates.append(priced.assign(city=city["city"], verdict=panel["verdict"]))
     picks = select(pd.concat(candidates, ignore_index=True), "p_final") if candidates else pd.DataFrame()
     settle_log(client, path=log_path())
+    settle_log(client, path=shadow_path())
     settle_log(client)   # also score the 8 a.m. picks, in case they settled after the morning run
-    log = log_picks(picks, path=log_path())
+    log = log_picks(picks, path=shadow_path() if paused() else log_path())
+    if paused():
+        print("Day-before picks are paused: logged as would-have-been picks only.")
     print_picks(picks)
     save_state(panels, picks)
     return panels, picks, log
@@ -124,6 +136,10 @@ def load_state():
     if not s["picks"].empty:
         s["picks"]["date"] = pd.to_datetime(s["picks"]["date"])
     return s
+
+
+def load_shadow_log():
+    return load_log(path=shadow_path())
 
 
 def load_dayahead_log():
