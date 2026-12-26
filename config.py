@@ -73,6 +73,14 @@ TIME_BUDGET_MIN = float(os.environ.get("TIME_BUDGET_MIN", "0") or 0)
 # have picked in data/picks_log_dayahead_shadow.csv, scored but not counted as bets.
 DAYAHEAD_PAUSED = True
 
+# 8 a.m. picks from Jan 1, 2027: only bet in cities whose own backtest trades over the last 180
+# days made money (at least 20 trades). Chosen at the Christmas review: since July 2026 it was the
+# only change that turned the 8 a.m. picks positive in the backtest (+5.0¢ vs −4.2¢ per $1).
+# Review at the end of February 2027; retire the 8 a.m. picks if they are still losing.
+NARROW_FROM = "2027-01-01"
+NARROW_WINDOW_DAYS = 180
+NARROW_MIN_TRADES = 20
+
 ENTRY_TIMES = {
     "d1_12": (-12, "Noon the day before"),
     "d1_18": (-6, "6 p.m. the day before"),

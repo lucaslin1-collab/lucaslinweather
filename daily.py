@@ -156,6 +156,36 @@ def print_picks(picks):
           f"({config.KELLY_FRACTION:g}x Kelly, capped at {config.MAX_STAKE_PCT:.0%}).")
 
 
+def narrow_active(today=None):
+    today = today or pd.Timestamp.now(tz="America/New_York").normalize().tz_localize(None)
+    start = getattr(config, "NARROW_FROM", None)
+    return bool(start) and today >= pd.Timestamp(start)
+
+
+def qualifying_cities(today=None):
+    """Cities whose backtest trades in the trailing window made money (None = rule not active)."""
+    today = today or pd.Timestamp.now(tz="America/New_York").normalize().tz_localize(None)
+    if not narrow_active(today):
+        return None
+    p = os.path.join(config.RESULTS_DIR, "trades.csv")
+    if not os.path.exists(p):
+        return set()
+    t = pd.read_csv(p, parse_dates=["date"])
+    t = t[(t["date"] >= today - pd.Timedelta(days=config.NARROW_WINDOW_DAYS)) & (t["date"] < today - pd.Timedelta(days=1))]
+    g = (t["pnl"] / t["price"]).groupby(t["series"]).agg(["size", "mean"])
+    return set(g[(g["size"] >= config.NARROW_MIN_TRADES) & (g["mean"] > 0)].index)
+
+
+def apply_narrow(picks):
+    ok = qualifying_cities()
+    if ok is None or picks.empty:
+        return picks
+    kept = picks[picks["series"].isin(ok)]
+    if len(kept) < len(picks):
+        print(f"  city filter: kept {len(kept)} of {len(picks)} picks ({len(ok)} cities qualify)")
+    return kept
+
+
 def run(client, cities, update=True):
     from data_store import update_markets, update_weather
     if update:
@@ -185,6 +215,7 @@ def run(client, cities, update=True):
     weather = {s: load_weather(s) for s in cities}
     print("Pricing today's markets ...")
     panels, picks = compute_today(cities, weather, fetch_open(client, cities), blend, summary)
+    picks = apply_narrow(picks)
     log = settle_log(client)
     log = log_picks(picks)
     print_picks(picks)

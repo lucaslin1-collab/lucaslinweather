@@ -59,7 +59,7 @@ def site_footer():
 
 def today_page(panels, picks, summary, demo, generated):
     body = (nav("index.html") + header_html(panels, picks, generated, "Today’s high-temperature picks")
-            + notices_html(summary, demo) + intl_notice() + picks_section(picks, record_href="record.html")
+            + notices_html(summary, demo) + intl_notice() + picks_section(picks, record_href="record.html", intro=narrow_note())
             + dayahead_section() + boards_section(panels, picks) + site_footer())
     desc = ("Daily forecasts and AI picks for every Kalshi highest-temperature market, "
             "with an honest public track record.")
@@ -104,6 +104,22 @@ def picks_history(log, limit=60, heading="Every logged pick"):
             '<div class="scroll"><table class="log"><thead><tr><th>Date</th><th>City</th><th>Bracket</th>'
             '<th>Bet</th><th class="num">Price</th><th class="num">AI chance</th><th>Result</th>'
             f'<th class="num">Profit</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div></section>')
+
+
+def narrow_note():
+    """One line explaining the trailing-city filter when it is on."""
+    try:
+        import daily
+        ok = daily.qualifying_cities()
+    except Exception:  # noqa: BLE001
+        return ""
+    if ok is None:
+        return ""
+    from cities import load_cities
+    names = sorted(c["city"] for s, c in load_cities().items() if s in ok)
+    return ('<p class="fine">Since January 1 the 8 a.m. bot only bets in cities whose last '
+            f'{config.NARROW_WINDOW_DAYS} days of backtest trades made money. {len(names)} qualify today'
+            + (f': {esc(", ".join(names))}.' if names else '.') + ' Reviewed at the end of February.</p>')
 
 
 def dayahead_log():
