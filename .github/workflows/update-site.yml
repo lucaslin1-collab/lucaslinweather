@@ -57,7 +57,7 @@ jobs:
             python hightemp.py setup
             python hightemp.py daily --no-update
           elif [ "$MODE" = "dayahead" ]; then
-            python hightemp.py dayahead
+            timeout 40m python hightemp.py dayahead || echo "Day-before run stopped (error or 40-minute limit); the site keeps the last picks."
           elif [ "$MODE" = "backtest" ]; then
             python hightemp.py daily
             python hightemp.py backtest
